@@ -192,7 +192,7 @@ module game_top (CLOCK_50,KEY,SW,PS2_CLK,PS2_DAT,LEDR,
     // The last page of monster dialogue triggers the fight.
     // game_fsm needs BOTH interact_pulse and at_enemy to enter BATTLE.
     wire monster_dialogue_done =
-        near_monster && confirm;
+        near_monster && dialogue_finished_pulse;
 
     wire at_enemy = monster_dialogue_done;
 
@@ -201,7 +201,8 @@ module game_top (CLOCK_50,KEY,SW,PS2_CLK,PS2_DAT,LEDR,
         !dialogue_active &&
         !dialogue_start_allowed)
         || monster_dialogue_done;
-        assign back_pulse = back && !dialogue_active;
+        
+    assign back_pulse = back && !dialogue_active;
 
     exploration explore (
         .clock(CLOCK_50),

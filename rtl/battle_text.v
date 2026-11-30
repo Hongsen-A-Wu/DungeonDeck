@@ -125,7 +125,7 @@ module battle_text(pixel_x,pixel_y,
             local_y = pixel_y-1;
 
             char_index = local_x/8;
-            text_color = RED;
+            text_color = WHITE;
 
             if(char_index < 3)
                 ascii_char = HP_TEXT[23-char_index*8 -: 8];
@@ -166,7 +166,7 @@ module battle_text(pixel_x,pixel_y,
             local_y = pixel_y - 10;
 
             char_index = local_x / 8;
-            text_color = RED;
+            text_color = WHITE;
 
             if (char_index < 4)
                 ascii_char = BLOCK_TEXT[31-char_index*8 -: 8];
