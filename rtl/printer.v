@@ -10,6 +10,9 @@ module printer(
     input wire [4:0] player_x,
     input wire [4:0] player_y,
     input wire [1:0] move_dir, // to deicide which mif use when facing different direction
+	 input wire       dialogue_active,
+    input wire [1:0] dialogue_id,
+    input wire [1:0] dialogue_page,
     output reg [8:0] draw_x,
     output reg [7:0] draw_y,
     output reg [8:0] draw_color,
@@ -160,7 +163,6 @@ module printer(
             end else draw_y <= draw_y + 8'd1;
         end else draw_x <= draw_x + 9'd1;
     end
-
 	always @(*) begin
     case (draw_scene)
         START:   draw_color = start_pixel;
@@ -177,13 +179,22 @@ module printer(
             else if (draw_x >= 9'd112 && draw_x < 9'd136) draw_color = RED;
         end
         end
-
         VICTORY: draw_color = GREEN;
         DEFEAT:  draw_color = RED;
         default: draw_color = MAGENTA;
     endcase
-    // Draw the player last, on top of the exploration map.
-    if (exploration_scene && player_in_bounds && player_pixel[9])
-    draw_color = player_pixel[8:0];
-end
+   // Draw the player over the map.
+        if (exploration_scene && player_in_bounds && player_pixel[9])
+            draw_color = player_pixel[8:0];
+
+   // Draw the dialogue box over the map and player.
+        if (exploration_scene && dialogue_active &&
+            draw_x >= 9'd4  && draw_x <= 9'd155 &&
+            draw_y >= 8'd88 && draw_y <= 8'd117) begin
+        if (draw_x == 9'd4  || draw_x == 9'd155 || draw_y == 8'd88 || draw_y == 8'd117)
+                draw_color = WHITE;
+        else
+                draw_color = BLACK;
+        end
+    end
 endmodule
