@@ -1,133 +1,480 @@
+# Dungeon Deck — ECE241 FPGA RPG
 
-# Dungeon Deck — ECE241 起始项目
+Dungeon Deck is a roguelike deck-building role-playing game (RPG)
+developed in Verilog HDL for the DE1-SoC FPGA as an ECE241 course
+project at the University of Toronto.
 
-## 目标一
+The game combines tile-based exploration, NPC dialogue, turn-based
+card combat, and enemy AI. Players explore different environments,
+interact with characters, enter the dungeon, and defeat enemies
+using cards with different abilities.
 
-**KEY/SW → FSM + 坐标 → LEDR**
+The game logic and graphics rendering are implemented in hardware
+using Verilog, with a PS/2 keyboard for input and a VGA monitor
+for graphical output.
 
-第一个阶段的目标是通过 DE1-SoC 开发板上的按键（KEY）和开关（SW），控制游戏有限状态机（FSM）与角色坐标，并通过 LEDR 显示结果。
+## Features
 
-这个阶段不需要 VGA 显示器，也不需要连接实体 PS/2 键盘。
+### Map Exploration
 
-## DE1-SoC 按键控制
+- Tile-based movement on a 20 x 15 grid.
+- Multiple explorable environments, including a town, two houses,
+  and a dungeon.
+- Player movement and directional sprite rendering.
+- Map boundary and collision handling.
+- Interactive entrances, exits, and NPCs.
+- Scene-dependent player position management.
 
-- `KEY[0]`：低电平有效的复位按键；开发板上电后短暂按住进行复位。
-- `SW[1:0]`：移动方向：`00` 上、`01` 下、`10` 左、`11` 右。
-- `KEY[1]`：每按一次，角色移动一个格子。脉冲模块会对按键进行约 10 ms 的消抖处理。
-- `KEY[2]`：与当前格子上的门或敌人进行交互。
-- `KEY[3]`：从建筑、地牢、胜利或失败场景返回。
-- `SW[9]`：选择 LED 显示的坐标（`0 = x`，`1 = y`）。
-- `LEDR[7:3]`：以二进制形式显示所选坐标。
-- `LEDR[2:0]`：显示当前场景 ID：
-  - `0`：Town（城镇）
-  - `1`：House 1（房屋 1）
-  - `2`：House 2（房屋 2）
-  - `3`：Dungeon（地牢）
-  - `4`：Battle（战斗）
-  - `5`：Victory（胜利）
-  - `6`：Defeat（失败）
+### NPC Dialogue
 
-### 测试示例 1：进入地牢
+- Interactive NPCs with predefined dialogue.
+- Multiple dialogue pages.
+- Keyboard-controlled dialogue progression.
+- Dialogue text stored in ROM using ASCII encoding.
+- Dialogue boxes rendered over the existing game scene.
 
-初始角色坐标为 `(x, y) = (10, 7)`。
+### Turn-Based Card Combat
 
-1. 设置 `SW[1:0] = 01`，选择向下移动。
-2. 分别按下 `KEY[1]` 五次，使角色移动到 `(10, 12)`。
-3. 按下 `KEY[2]`，与当前位置的对象进行交互。
-4. 场景从 `0`（Town）切换到 `3`（Dungeon）。
-5. 按下 `KEY[3]`，返回原来的场景。
+- Player and enemy turn management.
+- Health, energy, and defensive block systems.
+- Card drawing, selection, and execution.
+- Attack, defense, healing, and special effect cards.
+- Energy-based card affordability checking.
+- Enemy AI with automatic card selection.
+- Victory and defeat detection.
 
-### 测试示例 2：进入战斗
+### Graphics and User Interface
 
-在地牢中，角色从 `(10, 7)` 开始。
+- Pixel-art backgrounds and character sprites.
+- Start, exploration, battle, victory, and defeat screens.
+- Dialogue text and graphical overlays.
+- Battle UI displaying health, energy, turn information,
+  and selected cards.
+- ROM-based graphical resources.
+- VGA output using 9-bit RGB color.
 
-1. 向上移动两次，到达 `(10, 5)`。
-2. 按下 `KEY[2]`，与当前位置的敌人交互。
-3. 进入 `4`（Battle）战斗场景。
+## Hardware and Software Requirements
 
-**注意：** 此阶段尚未连接实际的战斗逻辑，此阶段只测试场景切换。
+### Hardware
 
-## 项目模块
+- DE1-SoC FPGA development board
+- PS/2 keyboard
+- VGA monitor
+- VGA cable
+- USB-Blaster programming connection
 
-- `rtl/game_top.v`：顶层模块，负责连接开发板上的输入输出接口，实现初始 LED 调试功能。
-- `rtl/button_pulse.v`：对 DE1-SoC 的低电平有效按键进行同步和消抖处理，生成按键脉冲。
-- `rtl/game_fsm.v`：游戏场景切换的有限状态机（FSM）。
-- `rtl/exploration.v`：管理角色在地图中的坐标，并检查地图边界（暂时不包含墙壁碰撞检测）。
-- `rtl/input_decoder.v`：将 PS/2 Set-2 扫描码字节转换为持续一个时钟周期的 WASD、Enter 和 Escape 输入事件。
-- `rtl/combat.v`：战斗系统占位模块，目前只有 TODO，尚未实现具体功能。
-- `rtl/print.v`：图形渲染占位模块，目前只有 TODO，尚未实现具体功能。
-- `rtl/player_fsm.v`: 保存角色状态
+### Software
 
-## 仿真（Simulation）
+- Intel Quartus Prime Lite Edition
+- ModelSim
+- Icarus Verilog (optional)
+- Git
 
-在 ModelSim 中创建仿真项目，或者直接编译对应的 RTL 模块和测试文件：
+## Game Controls
 
-- `sim/tb_game_fsm.v`：测试游戏场景状态机。
-- `sim/tb_exploration.v`：测试角色移动与坐标管理。
-- `sim/tb_input_decoder.v`：测试 PS/2 输入解码器。
+The game is primarily controlled using a PS/2 keyboard.
 
-如果电脑已经安装 **Icarus Verilog**，可以在终端中执行以下命令：
+### Exploration Controls
 
-### FSM 仿真
+| Key | Action |
+|-----|--------|
+| W / Up Arrow | Move up |
+| S / Down Arrow | Move down |
+| A / Left Arrow | Move left |
+| D / Right Arrow | Move right |
+| Enter | Interact or confirm |
+| Escape | Return or exit |
+| R | Restart the game |
 
-```bash
-iverilog -g2005-sv -s tb_game_fsm -o /tmp/tb_fsm rtl/game_fsm.v sim/tb_game_fsm.v && vvp /tmp/tb_fsm
+### Dialogue Controls
+
+| Key | Action |
+|-----|--------|
+| Enter | Advance or complete dialogue |
+| Escape | Close dialogue |
+
+### Combat Controls
+
+| Key | Action |
+|-----|--------|
+| Card selection keys | Select a card from the player's hand |
+| Enter | Play the selected card |
+| Escape | End the player's turn |
+
+### Hardware Reset
+
+`KEY[0]` is used as the active-low hardware reset.
+
+## Gameplay
+
+### Exploration
+
+The game begins at the start screen. Press Enter to enter
+the town.
+
+The player can explore the town, enter houses, interact with
+NPCs, and travel to the dungeon.
+
+Player movement is based on a 20 x 15 tile map. The exploration
+system manages player coordinates, movement restrictions,
+interaction locations, and scene transitions.
+
+### NPC Interaction
+
+Approach an NPC and press Enter to initiate a dialogue.
+
+Press Enter to advance through the dialogue pages or Escape
+to close the dialogue.
+
+Interacting with the dungeon enemy initiates the encounter
+that leads to combat.
+
+### Combat
+
+Combat is based on a turn-based card system.
+
+The player selects and plays cards using available energy.
+Different cards provide different abilities, including dealing
+damage, gaining defensive block, restoring health, drawing
+additional cards, and gaining energy.
+
+After the player ends their turn, the enemy AI selects and
+plays available cards according to its decision rules.
+
+The battle continues until either the player or the enemy
+runs out of health.
+
+Defeating the enemy leads to the victory screen, while losing
+all player health leads to the defeat screen.
+
+## Combat System
+
+### Combat Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| Player maximum HP | 100 |
+| Enemy maximum HP | 50 |
+| Energy per turn | 3 |
+| Maximum energy | 15 |
+| Maximum hand size | 4 |
+
+### Card Categories
+
+The combat system supports three main card categories:
+
+- **Attack:** Deal damage to the opponent.
+- **Defense:** Gain defensive block to reduce incoming damage.
+- **Effect:** Restore health, draw cards, or gain energy.
+
+Card attributes are stored in a shared card ROM.
+
+### Enemy AI
+
+The enemy AI evaluates the cards in its hand and selects
+a valid card according to its available energy.
+
+The AI generally prioritizes cards in the following order:
+
+1. Attack cards.
+2. Effect cards.
+3. Defense cards.
+
+Among affordable attack cards, cards with higher damage
+are prioritized.
+
+The enemy AI selects actions, while the combat controller
+executes card effects and updates battle state.
+
+## System Architecture
+
+The project follows a modular hardware architecture that
+separates input processing, game logic, combat logic,
+dialogue management, and graphics rendering.
+
+```mermaid
+flowchart TD
+    A[PS/2 Keyboard] --> B[PS/2 Controller]
+    B --> C[Input Decoder]
+
+    C --> D[Game FSM]
+    C --> E[Exploration]
+    C --> F[Dialogue Controller]
+    C --> G[Combat Controller]
+
+    E --> D
+    F --> D
+    G --> D
+
+    H[Card ROM] --> G
+    H --> I[Enemy AI]
+    I --> G
+
+    D --> J[Graphics Renderer]
+    E --> J
+
+    F --> K[Dialogue Text Renderer]
+    L[Dialogue ROM] --> K
+
+    G --> M[Battle UI Renderer]
+    H --> M
+
+    J --> N[Rendering Layer Selection]
+    K --> N
+    M --> N
+
+    N --> O[VGA Adapter]
+    O --> P[VGA Monitor]
 ```
 
-### 角色移动仿真
+The top-level module connects the individual subsystems,
+distributes control signals, and combines graphical output
+before passing pixel data to the VGA Adapter.
 
-```bash
-iverilog -g2005-sv -s tb_exploration -o /tmp/tb_explore rtl/exploration.v sim/tb_exploration.v && vvp /tmp/tb_explore
+Game logic modules are responsible for updating game state,
+while rendering modules display the corresponding state
+without modifying it.
+
+## Game Scenes
+
+All game scenes are represented using a 3-bit scene ID.
+
+| Scene ID | Scene | Description |
+|----------|-------|-------------|
+| 0 | Town | Main exploration area |
+| 1 | House 1 | First indoor environment |
+| 2 | House 2 | Second indoor environment |
+| 3 | Dungeon | Enemy encounter area |
+| 4 | Battle | Turn-based card combat |
+| 5 | Victory | Successful battle result |
+| 6 | Defeat | Unsuccessful battle result |
+| 7 | Start | Game start screen |
+
+The game FSM manages transitions between these scenes.
+
+## Project Modules
+
+### Input and Game Logic
+
+| Module | Description |
+|--------|-------------|
+| `game_top.v` | Top-level integration of the complete game |
+| `button_pulse.v` | Hardware button synchronization and pulse generation |
+| `input_decoder.v` | PS/2 scan code decoding and game input generation |
+| `game_fsm.v` | Game scene management and transitions |
+| `exploration.v` | Player movement, coordinates, and map interaction |
+| `player_fsm.v` | Player state management |
+
+### Dialogue System
+
+| Module | Description |
+|--------|-------------|
+| `dialogue_controller.v` | Dialogue activation, progression, and completion |
+| `dialogue_rom.v` | NPC dialogue text storage and ASCII character lookup |
+| `text_printer.v` | Dialogue box and text rendering |
+
+### Combat System
+
+| Module | Description |
+|--------|-------------|
+| `combat.v` | Combat state machine and card effect execution |
+| `card_rom.v` | Card attributes and ability definitions |
+| `enemy_ai.v` | Enemy card evaluation and selection |
+
+### Graphics Rendering
+
+| Module | Description |
+|--------|-------------|
+| `printer.v` | Background and player sprite rendering |
+| `text_printer.v` | Dialogue overlay rendering |
+| `battle_text.v` | Battle information and text rendering |
+| VGA Adapter | Framebuffer management and VGA output |
+
+## Graphics Specifications
+
+| Parameter | Specification |
+|-----------|---------------|
+| Logical resolution | 160 x 120 pixels |
+| Physical VGA resolution | 640 x 480 pixels |
+| Background asset resolution | 320 x 240 pixels |
+| Map dimensions | 20 x 15 tiles |
+| Logical tile size | 8 x 8 pixels |
+| Player sprite resolution | 16 x 16 pixels |
+| Color depth | 9-bit RGB (RGB333) |
+| Font glyph size | 5 x 7 pixels |
+| Character cell size | 8 x 8 pixels |
+
+Background images and character sprites are stored using
+Memory Initialization Files (MIF).
+
+The rendering system combines background graphics, character
+sprites, dialogue overlays, and battle UI elements.
+
+Each RGB color channel uses three bits, allowing up to
+512 different colors.
+
+## Project Structure
+
+```text
+DungeonDeck/
+├── data/           # Background images, sprites, and MIF resources
+├── docs/           # Project documentation and module contracts
+├── port/           # Hardware interface and support files
+├── quartus/        # Quartus project and configuration files
+├── rtl/            # Verilog RTL implementation
+├── sim/            # Simulation files and testbenches
+├── .gitignore
+└── README.md
 ```
 
-### PS/2 输入解码器仿真
+## Getting Started
+
+### Clone the Repository
 
 ```bash
-iverilog -g2005-sv -s tb_input_decoder -o /tmp/tb_ps2 rtl/input_decoder.v sim/tb_input_decoder.v && vvp /tmp/tb_ps2
+git clone https://github.com/Hongsen-A-Wu/DungeonDeck.git
+cd DungeonDeck
 ```
 
-## 后续开发计划
+### Open the Quartus Project
 
-1. **与 VGA 开发成员统一设计**
-   - 确定游戏场景 ID。
-   - 确定地图的格子布局（Tile Map）。
-   - 确定角色坐标系统及坐标方向约定。 
+1. Launch Intel Quartus Prime.
+2. Open `quartus/game_top.qpf`.
+3. Ensure `game_top` is selected as the top-level entity.
+4. Verify that all required Verilog source files and MIF
+   resources are included.
+5. Verify the target FPGA device and pin assignments.
 
-2. **集成 VGA 图形显示**
-   - 添加 VGA 模块。
-   - 在屏幕上绘制代表玩家的矩形。
-   - 假设 VGA 逻辑分辨率为 `160 × 120`，则玩家矩形的位置为：
-     - `pixel_x = player_x * 8`
-     - `pixel_y = player_y * 8`
+The target FPGA device is the Cyclone V FPGA on the
+DE1-SoC development board.
 
-3. **完成 FSM 和角色移动的开发板调试**
-   - 将 FSM 和角色移动调试顶层模块下载到 DE1-SoC 开发板。
-   - 通过按键和开关控制角色移动与场景切换。
-   - 验证 LEDR 显示的坐标和场景 ID 是否正确。
+### Compile the Project
 
-4. **接入 PS/2 键盘控制**
-   - 获取课程提供的 DE1-SoC `PS2_Controller` 核心模块。
-   - 将 `received_data` 和 `received_data_en` 连接到 `input_decoder`。
-   - 使用解码后的键盘输入事件替换 `game_top` 中原本基于 KEY/SW 的调试输入。
+In Quartus Prime, select:
 
-5. **逐步完善游戏功能**
-   - 添加地图墙壁及碰撞检测。
-   - 实现卡牌系统。
-   - 实现能量系统。
-   - 实现战斗逻辑。
-   - 添加角色与场景精灵图（Sprite）。
-   - 丰富游戏地图、画面和场景内容。
+```text
+Processing > Start Compilation
+```
 
-## 注意事项
+Ensure that compilation completes without errors before
+programming the FPGA.
 
-本项目目前只是一个用于**学习和调试的基础框架**，并不是完整的游戏。
+### Program the FPGA
 
-当前设计有意将图形渲染与游戏逻辑分开，并优先使用开发板上的实体按键和开关进行输入测试。
+1. Connect the DE1-SoC board to the computer.
+2. Connect the PS/2 keyboard and VGA monitor to the board.
+3. Open the Quartus Programmer.
+4. Select the USB-Blaster programming hardware.
+5. Add the generated `.sof` file.
+6. Enable the Program/Configure option.
+7. Click Start to program the FPGA.
+8. Reset the game using `KEY[0]`.
 
-在将项目集成到 DE1-SoC 开发板之前，需要确认：
+The game start screen should appear on the VGA monitor
+after successful programming and initialization.
 
-- 课程提供的引脚分配文件（Pin Assignment）是否正确。
-- VGA 核心模块的参数设置是否符合课程要求。
-- 各模块之间的接口与信号定义是否一致。
+## Simulation and Testing
 
-后续将在此基础上逐步实现完整的 Dungeon Deck 游戏。
+Individual RTL modules can be simulated using ModelSim
+or Icarus Verilog.
+
+Testbenches are located in the `sim/` directory.
+
+### Game FSM Simulation
+
+```bash
+iverilog -g2005-sv -s tb_game_fsm \
+    -o /tmp/tb_fsm \
+    rtl/game_fsm.v \
+    sim/tb_game_fsm.v
+
+vvp /tmp/tb_fsm
+```
+
+### Exploration Simulation
+
+```bash
+iverilog -g2005-sv -s tb_exploration \
+    -o /tmp/tb_explore \
+    rtl/exploration.v \
+    sim/tb_exploration.v
+
+vvp /tmp/tb_explore
+```
+
+### Input Decoder Simulation
+
+```bash
+iverilog -g2005-sv -s tb_input_decoder \
+    -o /tmp/tb_ps2 \
+    rtl/input_decoder.v \
+    sim/tb_input_decoder.v
+
+vvp /tmp/tb_ps2
+```
+
+### Card ROM Simulation
+
+```bash
+iverilog -g2005-sv -s tb_card_rom \
+    -o /tmp/tb_card_rom \
+    rtl/card_rom.v \
+    sim/tb_card_rom.v
+
+vvp /tmp/tb_card_rom
+```
+
+For modules with additional dependencies, include the
+required RTL source files when compiling the testbench.
+
+### Verification
+
+Module-level and system-level verification cover:
+
+- Scene initialization and transitions.
+- Player movement and coordinate management.
+- PS/2 keyboard input decoding.
+- NPC dialogue progression.
+- Card attribute lookup.
+- Combat state transitions.
+- Enemy card selection.
+- Battle UI rendering.
+- VGA display output.
+- System reset behavior.
+
+## Technical Specifications
+
+| Parameter | Specification |
+|-----------|---------------|
+| Development board | DE1-SoC |
+| FPGA family | Intel Cyclone V |
+| Hardware description language | Verilog HDL |
+| System clock | 50 MHz |
+| Input interface | PS/2 |
+| Output interface | VGA |
+| Game control architecture | Finite State Machines |
+| Graphics storage | ROM / MIF |
+| Reset convention | Active-low |
+
+## Design Principles
+
+- Modular hardware architecture.
+- Separation of game logic and graphics rendering.
+- Shared module interface definitions.
+- Single-clock-cycle input events.
+- Finite state machine-based control.
+- ROM-based graphical and textual resources.
+- Independent module verification.
+- Hardware-oriented implementation.
+
+Detailed module interface specifications are available
+in the `docs/` directory.
+
+## Acknowledgements
+
+Dungeon Deck was developed as a team project for ECE241
+at the University of Toronto, Faculty of Applied Science
+and Engineering.
+
+The project uses course-provided FPGA resources, including
+the VGA Adapter and PS/2 keyboard controller.

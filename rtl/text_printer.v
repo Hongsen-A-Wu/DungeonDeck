@@ -11,7 +11,7 @@ module text_printer (
     output wire overlay_valid; // Chech if in the box
     output reg [8:0] overlay_color; // Box background color
 
-    localparam [8:0] BULE     = 9'b000_000_010;
+    localparam [8:0] BLUE     = 9'b000_000_010;
     localparam [8:0] YELLOW   = 9'b111_111_000;
     localparam [8:0] WHITE = 9'b111_111_111;
 
