@@ -21,8 +21,7 @@ module dialogue_controller (
             dialogue_id <= 2'd0;
             dialogue_page <= 2'd0;
             dialogue_finished_pulse <= 1'b0;
-        end
-        else begin
+        end else begin
             dialogue_finished_pulse <= 1'b0;
 
             // During dialogue
