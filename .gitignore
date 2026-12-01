@@ -1,23 +1,34 @@
-# Quartus generated databases and artifacts
-**/db/
-**/incremental_db/
-**/output_files/
-**/simulation/
+# Quartus generated files
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+
+# Quartus backup and temporary files
+*.bak
 *.qws
-*.qdb
+*.qdf
 *.rpt
 *.summary
+*.done
+*.smsg
+
+# FPGA compilation outputs
 *.sof
 *.pof
-*.jdi
-*.smsg
-*.sld
+*.jic
 
 # ModelSim generated files
-**/work/
+work/
 transcript
 vsim.wlf
+*.wlf
+*.vcd
 
-# Misc
-.DS_Store
+# Editor and operating system files
 .vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*~

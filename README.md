@@ -478,3 +478,44 @@ and Engineering.
 
 The project uses course-provided FPGA resources, including
 the VGA Adapter and PS/2 keyboard controller.
+
+## License
+
+This project is provided for personal, non-commercial
+educational and reference purposes only.
+
+Commercial use and unauthorized redistribution are prohibited.
+
+See [LICENSE](LICENSE) for details.
+
+## Academic Integrity
+
+This repository contains an ECE241 course project developed
+at the University of Toronto.
+
+The source code and documentation are intended for educational
+reference and portfolio demonstration only.
+
+Students must not copy, reproduce, or submit any part of this
+project as their own academic work.
+
+Users are responsible for complying with the academic integrity
+policies of their respective institutions.
+
+## Third-Party Notices
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+for information regarding third-party components and
+their licensing terms.
+
+## Contributors
+
+| Contributor | Main Contributions |
+|-------------|-------------------|
+| [Hongsen Wu](https://github.com/Hongsen-A-Wu) | Game logic, exploration, input decoding, combat system, enemy AI, NPC dialogue, and documentation |
+| [Zicheng Jiang](https://github.com/zacjiang77-ai) | VGA rendering, graphical assets, map design, battle graphics, deck management, and random number generation |
+
+Both contributors collaborated on system design,
+hardware integration, debugging, and optimization.
+
+See [AUTHORS.md](AUTHORS.md) for detailed contributions.
